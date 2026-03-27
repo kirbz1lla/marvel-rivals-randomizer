@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loose Rivals Randomizer</title>
+    <style>
+        :root {
+            --bg-dark: #0f1115;
+            --bg-panel: #1a1d24;
+            --bg-card: #22262f;
+            --color-primary: #e62429;
+            /* Marvel Red */
+            --color-primary-hover: #ff2a30;
+            --text-main: #f0f0f0;
+            --text-muted: #a0aab5;
+            --border-color: #333842;
+            --tank-color: #3b82f6;
+            /* Blue */
+            --dps-color: #ef4444;
+            /* Red */
+            --healer-color: #10b981;
+            /* Green */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 0%, #2a1114 0%, var(--bg-dark) 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            gap: 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            background: linear-gradient(to right, #ffffff, #a0aab5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .marvel-badge {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 1rem;
+            vertical-align: middle;
+            margin-right: 10px;
+            -webkit-text-fill-color: white;
+        }
+
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 2px rgba(230, 36, 41, 0.2);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        button {
+            appearance: none;
+            background: linear-gradient(135deg, var(--color-primary), #b91d21);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 4px 15px rgba(230, 36, 41, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(230, 36, 41, 0.6);
+            background: linear-gradient(135deg, var(--color-primary-hover), #e62429);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .results {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .hero-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-2px);
+            border-color: #555c68;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+
+        .hero-card.tank::before {
+            background-color: var(--tank-color);
+        }
+
+        .hero-card.dps::before {
+            background-color: var(--dps-color);
+        }
+
+        .hero-card.healer::before {
+            background-color: var(--healer-color);
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1;
+        }
+
+        .player-name {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .hero-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .role-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .tank .role-badge {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .dps .role-badge {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .healer .role-badge {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .teamups {
+            background: linear-gradient(135deg, rgba(230, 36, 41, 0.1), rgba(0, 0, 0, 0));
+            border-color: var(--color-primary);
+        }
+
+        .teamup-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .teamup-item {
+            display: flex;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 3px solid var(--color-primary);
+        }
+
+        .teamup-icon {
+            font-size: 1.5rem;
+            margin-right: 16px;
+        }
+
+        .teamup-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .teamup-ability {
+            font-weight: 700;
+            color: var(--color-primary-hover);
+            font-size: 1.1rem;
+        }
+
+        .teamup-heroes {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .no-teamups {
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1><span class="marvel-badge">LOOSE</span> RIVALS</h1>
+        </header>
+
+        <div class="panel">
+            <h2>👥 Squad Members</h2>
+            <div class="players-grid" id="playersContainer">
+                <!-- Inputs populated by JS -->
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>⚖️ Role Requirements</h2>
+            <div class="role-inputs">
+                <div class="input-group">
+                    <label for="tankCount">Tanks</label>
+                    <input type="number" id="tankCount" value="2" min="0" max="6" class="role-input">
+                </div>
+                <div class="input-group">
+                    <label for="dpsCount">DPS</label>
+                    <input type="number" id="dpsCount" value="2" min="0" max="6" class="role-input">
+                </div>
+                <div class="input-group">
+                    <label for="healerCount">Healers</label>
+                    <input type="number" id="healerCount" value="2" min="0" max="6" class="role-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="randomizeBtn" onclick="generateTeam()">Randomize Team</button>
+        </div>
+
+        <div class="results panel" id="resultsPanel">
+            <h2>⚔️ Team Composition</h2>
+            <div class="team-grid" id="teamContainer">
+                <!-- Team cards populated by JS -->
+            </div>
+
+            <h2>🔥 Active Team-Ups</h2>
+            <div id="teamupContainer">
+                <!-- Teamups populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultPlayers = ["Player1", "Player2", "Player3", "Player4", "Player5", "Player6"];
+
+        const heroData = {
+            "tanks": [
+                "Thor", "Thing", "Venom", "Peni Parker", "Emma Frost", "Captain America",
+                "Bruce Banner", "Groot", "Magneto", "Doctor Strange", "Rogue", "Angela", "Tankpool"
+            ],
+            "dps": [
+                "Black Panther", "Black Widow", "Blade", "Hawkeye", "Helaa", "Human Torch",
+                "Iron Fist", "Iron Man", "Magik", "Mr Fantastic", "Moon Knight", "Namor",
+                "Phoenix", "Psylocke", "Scarlet Witch", "Spiderman", "Squirrel Girl",
+                "Star Lord", "Storm", "Punisher", "Bucky", "Wolverine", "Elsa Bloodstone",
+                "Dpspool", "Daredevil"
+            ],
+            "healers": [
+                "Adam Warlock", "Cloak and Dagger", "Invisible Woman", "Jeff the Land Shark",
+                "Loki", "Luna Snow", "Mantis", "Rocket", "Ultron", "Healpool", "Gambit", "white fox"
+            ],
+            "teamups": [
+                { "pair": ["Groot", "Jeff the Land Shark"], "ability": "Planet X Pals" },
+                { "pair": ["Groot", "Rocket"], "ability": "Planet X Pals" },
+                { "pair": ["Wolverine", "Bruce Banner"], "ability": "Fastball Special" },
+                { "pair": ["Wolverine", "Thing"], "ability": "Fastball Special" },
+                { "pair": ["Captain America", "Bucky"], "ability": "Stars Aligned" },
+                { "pair": ["Angela", "Thor"], "ability": "Divine Armory" },
+                { "pair": ["Iron Man", "Ultron"], "ability": "Stark Protocol" },
+                { "pair": ["Iron Man", "Squirrel Girl"], "ability": "Stark Protocol" },
+                { "pair": ["Venom", "Helaa"], "ability": "Symbiote Shenanigans" },
+                { "pair": ["Venom", "Jeff the Land Shark"], "ability": "Symbiote Shenanigans" },
+                { "pair": ["Mantis", "Loki"], "ability": "Vibrant Vitality" },
+                { "pair": ["Mantis", "Groot"], "ability": "Vibrant Vitality" },
+                { "pair": ["Human Torch", "Thing"], "ability": "First Steps" },
+                { "pair": ["Doctor Strange", "Magik"], "ability": "Arcane Order" },
+                { "pair": ["Doctor Strange", "Scarlet Witch"], "ability": "Arcane Order" },
+                { "pair": ["Daredevil", "Punisher"], "ability": "Bestial Hunt" },
+                { "pair": ["Helaa", "Namor"], "ability": "Deep Wrath" },
+                { "pair": ["Moon Knight", "Blade"], "ability": "Blade of Khonshu" },
+                { "pair": ["Phoenix", "Black Widow"], "ability": "Primal Flame" },
+                { "pair": ["Phoenix", "Wolverine"], "ability": "Primal Flame" },
+                { "pair": ["Luna Snow", "Iron Fist"], "ability": "Chilling Assault" },
+                { "pair": ["Luna Snow", "Emma Frost"], "ability": "Chilling Assault" },
+                { "pair": ["Cloak and Dagger", "Hawkeye"], "ability": "Sword of Duality" },
+                { "pair": ["Cloak and Dagger", "Psylocke"], "ability": "Sword of Duality" },
+                { "pair": ["Gambit", "Magneto"], "ability": "Explosive Entanglement" },
+                { "pair": ["Gambit", "Rogue"], "ability": "Explosive Entanglement" },
+                { "pair": ["Peni Parker", "Spiderman"], "ability": "Parker Powerup" },
+                { "pair": ["Invisible Woman", "Doctor Strange"], "ability": "Psionic Mayhem" },
+                { "pair": ["Bruce Banner", "Black Panther"], "ability": "Gamma Charge" },
+                { "pair": ["Bruce Banner", "Thing"], "ability": "Gamma Charge" },
+                { "pair": ["Tankpool", "Jeff the Land Shark"], "ability": "Mr. Pool's Interdimensional Toy Box" },
+                { "pair": ["Tankpool", "Elsa Bloodstone"], "ability": "Mr. Pool's Interdimensional Toy Box" },
+                { "pair": ["Dpspool", "Jeff the Land Shark"], "ability": "Mr. Pool's Interdimensional Toy Box" },
+                { "pair": ["Dpspool", "Elsa Bloodstone"], "ability": "Mr. Pool's Interdimensional Toy Box" },
+                { "pair": ["Healpool", "Jeff the Land Shark"], "ability": "Mr. Pool's Interdimensional Toy Box" },
+                { "pair": ["Healpool", "Elsa Bloodstone"], "ability": "Mr. Pool's Interdimensional Toy Box" },
+                { "pair": ["Rocket", "Mr Fantastic"], "ability": "Rocket Network" },
+                { "pair": ["Rocket", "Star Lord"], "ability": "Rocket Network" },
+                { "pair": ["White Fox", "Luna Snow"], "ability": "Blessing of the Kumiho" },
+                { "pair": ["Storm", "Adam Warlock"], "ability": "Cosmic Cyclone" }
+            ]
+        };
+
+        // Initialize Inputs
+        const playersContainer = document.getElementById('playersContainer');
+        defaultPlayers.forEach((player, index) => {
+            const group = document.createElement('div');
+            group.className = 'input-group';
+            group.innerHTML = `
+            <label for="player${index}">Player ${index + 1}</label>
+            <input type="text" id="player${index}" value="${player}" class="player-input">
+        `;
+            playersContainer.appendChild(group);
+        });
+
+        // Array Shuffle Helper
+        function shuffleArray(array) {
+            let shuffled = array.slice();
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function getRandomHeroes(roleArray, count) {
+            return shuffleArray(roleArray).slice(0, count);
+        }
+
+        function getRoleByHero(heroName) {
+            if (heroData.tanks.includes(heroName)) return 'tank';
+            if (heroData.dps.includes(heroName)) return 'dps';
+            if (heroData.healers.includes(heroName)) return 'healer';
+            return 'unknown';
+        }
+
+        function generateTeam() {
+            const inputs = document.querySelectorAll('.player-input');
+            const playerNames = Array.from(inputs).map(input => input.value.trim()).filter(Boolean);
+
+            if (playerNames.length !== 6) {
+                alert("Please ensure exactly 6 player names are entered.");
+                return;
+            }
+
+            const tankCount = parseInt(document.getElementById('tankCount').value) || 0;
+            const dpsCount = parseInt(document.getElementById('dpsCount').value) || 0;
+            const healerCount = parseInt(document.getElementById('healerCount').value) || 0;
+
+            if (tankCount + dpsCount + healerCount !== playerNames.length) {
+                alert(`The total number of roles (${tankCount} + ${dpsCount} + ${healerCount} = ${tankCount + dpsCount + healerCount}) must match the number of players (${playerNames.length}).`);
+                return;
+            }
+
+            // Logic from random comp.py
+            const tanks = getRandomHeroes(heroData.tanks, tankCount);
+            const dps = getRandomHeroes(heroData.dps, dpsCount);
+            const healers = getRandomHeroes(heroData.healers, healerCount);
+
+            let squadHeroes = [...tanks, ...dps, ...healers];
+            squadHeroes = shuffleArray(squadHeroes);
+
+            const assignments = playerNames.map((player, idx) => {
+                const hero = squadHeroes[idx];
+                return {
+                    player: player,
+                    hero: hero,
+                    role: getRoleByHero(hero)
+                };
+            });
+
+            // Compute Teamups
+            const activeTeamups = [];
+            const heroesInTeam = new Set(squadHeroes);
+
+            heroData.teamups.forEach(teamup => {
+                const isSubset = teamup.pair.every(member => heroesInTeam.has(member));
+                if (isSubset) {
+                    activeTeamups.push(teamup);
+                }
+            });
+
+            renderResults(assignments, activeTeamups);
+        }
+
+        function renderResults(assignments, teamups) {
+            const resultsPanel = document.getElementById('resultsPanel');
+            const teamContainer = document.getElementById('teamContainer');
+            const teamupContainer = document.getElementById('teamupContainer');
+
+            // Reset animation
+            resultsPanel.style.animation = 'none';
+            resultsPanel.offsetHeight; /* trigger reflow */
+            resultsPanel.style.animation = null;
+
+            // Render Heroes
+            teamContainer.innerHTML = '';
+            assignments.forEach(req => {
+                const card = document.createElement('div');
+                card.className = `hero-card ${req.role}`;
+                card.innerHTML = `
+                <div class="player-info">
+                    <span class="player-name">${req.player}</span>
+                    <span class="hero-name">${req.hero}</span>
+                </div>
+                <div class="role-badge">${req.role}</div>
+            `;
+                teamContainer.appendChild(card);
+            });
+
+            // Render Teamups
+            teamupContainer.innerHTML = '';
+            if (teamups.length > 0) {
+                const ul = document.createElement('ul');
+                ul.className = 'teamup-list';
+                teamups.forEach(t => {
+                    const li = document.createElement('li');
+                    li.className = 'teamup-item';
+                    li.innerHTML = `
+                    <div class="teamup-icon">⚡</div>
+                    <div class="teamup-details">
+                        <span class="teamup-ability">${t.ability}</span>
+                        <span class="teamup-heroes">${t.pair.join(' & ')}</span>
+                    </div>
+                `;
+                    ul.appendChild(li);
+                });
+                teamupContainer.appendChild(ul);
+                teamupContainer.parentElement.classList.add('teamups');
+            } else {
+                teamupContainer.innerHTML = '<div class="no-teamups">No team-ups activated this round.</div>';
+                teamupContainer.parentElement.classList.remove('teamups');
+            }
+
+            resultsPanel.style.display = 'block';
+
+            // Scroll to results
+            setTimeout(() => {
+                resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+
+</body>
+
+</html>
